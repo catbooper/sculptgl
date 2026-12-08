@@ -18,8 +18,9 @@ ShaderBase.activeAttributes = {
 
 ShaderBase.showSymmetryLine = getOptionsURL().mirrorline;
 ShaderBase.darkenUnselected = getOptionsURL().darkenunselected;
+ShaderBase.showCrossSection = false;
 ShaderBase.uniformNames = {};
-ShaderBase.uniformNames.commonUniforms = ['uMV', 'uMVP', 'uN', 'uEM', 'uEN', 'uFlat', 'uPlaneO', 'uPlaneN', 'uSym', 'uCurvature', 'uAlpha', 'uFov', 'uDarken'];
+ShaderBase.uniformNames.commonUniforms = ['uMV', 'uMVP', 'uN', 'uEM', 'uEN', 'uFlat', 'uPlaneO', 'uPlaneN', 'uSym', 'uCurvature', 'uAlpha', 'uFov', 'uDarken', 'uSection'];
 
 ShaderBase.strings = {};
 ShaderBase.strings.colorSpaceGLSL = colorSpaceGLSL;
@@ -38,6 +39,7 @@ ShaderBase.strings.fragColorUniforms = [
   'uniform int uDarken;',
   'uniform float uCurvature;',
   'uniform float uFov;',
+  'uniform int uSection;',
   'varying float vMasking;',
   'uniform int uFlat;'
 ].join('\n');
@@ -53,6 +55,7 @@ ShaderBase.strings.fragColorFunction = [
   '  #endif',
   '}',
   'vec4 encodeFragColor(const in vec3 frag, const in float alpha) {',
+  '  if(uSection == 1 && dot(uPlaneN, vVertex - uPlaneO) < 0.0) discard;',
   '  vec3 col = computeCurvature(vVertex, vNormal, frag, uCurvature, uFov);',
   '  if(uDarken == 1) col *= 0.3;',
   '  col *= (0.3 + 0.7 * vMasking);',
@@ -151,6 +154,7 @@ ShaderBase.updateUniforms = (function () {
 
     var darken = ShaderBase.darkenUnselected && main.getIndexSelectMesh(mesh) < 0;
     var useSym = ShaderBase.showSymmetryLine && (mesh.getID() === main.getMesh().getID()) && main.getSculptManager().getSymmetry();
+    var useSection = ShaderBase.showCrossSection && main.getMesh() && mesh.getID() === main.getMesh().getID();
 
     var uniforms = this.uniforms;
 
@@ -165,6 +169,7 @@ ShaderBase.updateUniforms = (function () {
     gl.uniform3fv(uniforms.uPlaneO, vec3.transformMat4(tmp, mesh.getSymmetryOrigin(), mesh.getMV()));
     gl.uniform3fv(uniforms.uPlaneN, vec3.normalize(tmp, vec3.transformMat3(tmp, mesh.getSymmetryNormal(), mesh.getN())));
     gl.uniform1i(uniforms.uSym, useSym ? 1 : 0);
+    gl.uniform1i(uniforms.uSection, useSection ? 1 : 0);
     gl.uniform1f(uniforms.uAlpha, mesh.getOpacity());
 
     gl.uniform1f(uniforms.uCurvature, mesh.getCurvature());

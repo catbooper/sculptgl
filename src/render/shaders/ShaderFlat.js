@@ -19,14 +19,18 @@ ShaderFlat.vertex = [
   ShaderBase.strings.vertUniforms,
   'varying vec3 vVertex;',
   'void main() {',
-  '  vec4 vertex4 = vec4(aVertex, 1.0);',
-  '  gl_Position = uMVP * mix(vertex4, uEM * vertex4, aMaterial.z);',
+  '  vec4 vertex4 = mix(vec4(aVertex, 1.0), uEM * vec4(aVertex, 1.0), aMaterial.z);',
+  '  vVertex = vec3(uMV * vertex4);',
+  '  gl_Position = uMVP * vertex4;',
   '}'
 ].join('\n');
 
 ShaderFlat.fragment = [
   'uniform vec3 uColor;',
+  'varying vec3 vVertex;',
+  ShaderBase.strings.fragColorUniforms,
   'void main() {',
+  '  if(uSection == 1 && dot(uPlaneN, vVertex - uPlaneO) < 0.0) discard;',
   '  gl_FragColor = vec4(uColor, 1.0);',
   '}'
 ].join('\n');

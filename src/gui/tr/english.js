@@ -157,6 +157,7 @@ var TR = {
   renderingTitle: 'Rendering',
   renderingGrid: 'Show grid',
   renderingSymmetryLine: 'Show mirror line',
+  renderingCrossSection: 'Show cross-section',
   renderingMatcap: 'Matcap',
   renderingCurvature: 'Curvature',
   renderingPBR: 'PBR',
