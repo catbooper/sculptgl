@@ -43,6 +43,24 @@ var TR = {
 
   // scene
   sceneTitle: 'Scene',
+  inspectTitle: 'Inspect',
+  inspectMirrorTitle: 'Mirror',
+  inspectCrossSectionTitle: 'Cross-Section',
+  inspectXAxisTitle: 'X Axis',
+  inspectYAxisTitle: 'Y Axis',
+  inspectZAxisTitle: 'Z Axis',
+  inspectSymmetryOffset: 'Symmetry offset',
+  inspectFlipXSection: 'Flip X kept side',
+  inspectXSectionPosition: 'X position',
+  inspectXSectionLine: 'Show X line',
+  inspectHorizontalSection: 'Show Y cross-section',
+  inspectYSectionLine: 'Show Y line',
+  inspectFlipHorizontalSection: 'Flip Y kept side',
+  inspectLayerHeight: 'Y position',
+  inspectZCrossSection: 'Show Z cross-section',
+  inspectZSectionLine: 'Show Z line',
+  inspectFlipZSection: 'Flip Z kept side',
+  inspectZSectionPosition: 'Z position',
   sceneReset: 'Clear scene',
   sceneResetConfirm: 'Confirm clear scene',
   sceneAddSphere: 'Add sphere',
@@ -61,6 +79,10 @@ var TR = {
 
   // topology
   topologyTitle: 'Topology',
+  topologySymmetrize: 'Make Symmetrical',
+  topologySymmetrizeNegativeX: 'Copy from negative X side',
+  topologySymmetrizeMultires: 'Make Symmetrical is not supported on multiresolution meshes.',
+  topologySymmetrizeEmpty: 'Make Symmetrical requires faces on the selected source side of the symmetry plane.',
 
   //multires
   multiresTitle: 'Multiresolution',
@@ -157,7 +179,7 @@ var TR = {
   renderingTitle: 'Rendering',
   renderingGrid: 'Show grid',
   renderingSymmetryLine: 'Show mirror line',
-  renderingCrossSection: 'Show cross-section',
+  renderingCrossSection: 'Show X cross-section',
   renderingMatcap: 'Matcap',
   renderingCurvature: 'Curvature',
   renderingPBR: 'PBR',

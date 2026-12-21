@@ -4,6 +4,7 @@ import GuiBackground from 'gui/GuiBackground';
 import GuiCamera from 'gui/GuiCamera';
 import GuiConfig from 'gui/GuiConfig';
 import GuiFiles from 'gui/GuiFiles';
+import GuiInspect from 'gui/GuiInspect';
 import GuiMesh from 'gui/GuiMesh';
 import GuiTopology from 'gui/GuiTopology';
 import GuiRendering from 'gui/GuiRendering';
@@ -14,6 +15,26 @@ import GuiTablet from 'gui/GuiTablet';
 import ShaderContour from 'render/shaders/ShaderContour';
 
 import Export from 'files/Export';
+
+var addSliderReset = function (container, gui) {
+  var addMenu = container.addMenu;
+  container.addMenu = function () {
+    var menu = addMenu.apply(this, arguments);
+    var addSlider = menu.addSlider;
+    menu.addSlider = function () {
+      var slider = addSlider.apply(this, arguments);
+      var defaultValue = slider.getValue();
+      slider.domSlider.addEventListener('mousedown', function (event) {
+        if (event.button !== 1 || !gui._resetSliderKeyDown) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        slider.setValue(defaultValue);
+      }, true);
+      return slider;
+    };
+    return menu;
+  };
+};
 
 class Gui {
 
@@ -34,10 +55,26 @@ class Gui {
     this._ctrlSculpting = null;
     this._ctrlTopology = null;
     this._ctrlRendering = null;
+    this._ctrlInspect = null;
 
     this._ctrlNotification = null;
 
     this._ctrls = []; // list of controllers
+    this._menuMouseDown = null;
+    this._menuMouseUp = null;
+    this._resetSliderKeyDown = false;
+    this._onResetSliderKeyDown = function (event) {
+      if (event.which === 81) this._resetSliderKeyDown = true;
+    }.bind(this);
+    this._onResetSliderKeyUp = function (event) {
+      if (event.which === 81) this._resetSliderKeyDown = false;
+    }.bind(this);
+    this._onResetSliderWindowBlur = function () {
+      this._resetSliderKeyDown = false;
+    }.bind(this);
+    window.addEventListener('keydown', this._onResetSliderKeyDown, true);
+    window.addEventListener('keyup', this._onResetSliderKeyUp, true);
+    window.addEventListener('blur', this._onResetSliderWindowBlur);
 
     // upload
     this._notifications = {};
@@ -55,6 +92,11 @@ class Gui {
 
     // Initialize the topbar
     this._topbar = this._guiMain.addTopbar();
+    addSliderReset(this._topbar, this);
+    this._menuMouseDown = this.onTopbarMouseDown.bind(this);
+    this._menuMouseUp = this.onTopbarMouseUp.bind(this);
+    this._topbar.domTopbar.addEventListener('mousedown', this._menuMouseDown);
+    window.addEventListener('mouseup', this._menuMouseUp);
     ctrls[idc++] = this._ctrlFiles = new GuiFiles(this._topbar, this);
     // this.initPrint(this._topbar);
     ctrls[idc++] = this._ctrlScene = new GuiScene(this._topbar, this);
@@ -68,7 +110,9 @@ class Gui {
 
     // Initialize the sidebar
     this._sidebar = this._guiMain.addRightSidebar();
+    addSliderReset(this._sidebar, this);
     ctrls[idc++] = this._ctrlRendering = new GuiRendering(this._sidebar, this);
+    ctrls[idc++] = this._ctrlInspect = new GuiInspect(this._sidebar, this);
     ctrls[idc++] = this._ctrlTopology = new GuiTopology(this._sidebar, this);
     ctrls[idc++] = this._ctrlSculpting = new GuiSculpting(this._sidebar, this);
 
@@ -174,6 +218,7 @@ class Gui {
 
   updateMesh() {
     this._ctrlRendering.updateMesh();
+    this._ctrlInspect.updateMesh();
     this._ctrlTopology.updateMesh();
     this._ctrlSculpting.updateMesh();
     this._ctrlScene.updateMesh();
@@ -203,9 +248,30 @@ class Gui {
   deleteGui() {
     if (!this._guiMain || !this._guiMain.domMain.parentNode)
       return;
+    if (this._menuMouseDown) {
+      this._topbar.domTopbar.removeEventListener('mousedown', this._menuMouseDown);
+      window.removeEventListener('mouseup', this._menuMouseUp);
+      this._menuMouseDown = null;
+      this._menuMouseUp = null;
+    }
     this.callFunc('removeEvents');
     this.setVisibility(false);
     this._guiMain.domMain.parentNode.removeChild(this._guiMain.domMain);
+  }
+
+  onTopbarMouseDown(event) {
+    var item = event.target;
+    var topbarItems = this._topbar.domUl;
+    while (item && item.parentNode !== topbarItems)
+      item = item.parentNode;
+    if (item && item.parentNode === topbarItems && item.getElementsByTagName('ul').length)
+      item.setAttribute('data-drag-open', 'true');
+  }
+
+  onTopbarMouseUp() {
+    var openItems = this._topbar.domUl.querySelectorAll('[data-drag-open]');
+    for (var i = 0; i < openItems.length; ++i)
+      openItems[i].removeAttribute('data-drag-open');
   }
 
   setVisibility(bool) {

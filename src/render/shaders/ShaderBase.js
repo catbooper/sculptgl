@@ -18,9 +18,20 @@ ShaderBase.activeAttributes = {
 
 ShaderBase.showSymmetryLine = getOptionsURL().mirrorline;
 ShaderBase.darkenUnselected = getOptionsURL().darkenunselected;
-ShaderBase.showCrossSection = false;
+ShaderBase.showXSection = false;
+ShaderBase.showXSectionLine = false;
+ShaderBase.xSectionPosition = 0.5;
+ShaderBase.flipXSection = false;
+ShaderBase.showHorizontalSection = false;
+ShaderBase.showHorizontalSectionLine = false;
+ShaderBase.horizontalSectionHeight = 0.5;
+ShaderBase.flipHorizontalSection = false;
+ShaderBase.showZSection = false;
+ShaderBase.showZSectionLine = false;
+ShaderBase.zSectionPosition = 0.5;
+ShaderBase.flipZSection = false;
 ShaderBase.uniformNames = {};
-ShaderBase.uniformNames.commonUniforms = ['uMV', 'uMVP', 'uN', 'uEM', 'uEN', 'uFlat', 'uPlaneO', 'uPlaneN', 'uSym', 'uCurvature', 'uAlpha', 'uFov', 'uDarken', 'uSection'];
+ShaderBase.uniformNames.commonUniforms = ['uMV', 'uMVP', 'uN', 'uEM', 'uEN', 'uFlat', 'uPlaneO', 'uPlaneN', 'uSym', 'uCurvature', 'uAlpha', 'uFov', 'uDarken', 'uInspectO', 'uInspectN', 'uInspectSection', 'uInspectLine', 'uXInspectO', 'uXInspectN', 'uXInspectSection', 'uXInspectLine', 'uZInspectO', 'uZInspectN', 'uZInspectSection', 'uZInspectLine'];
 
 ShaderBase.strings = {};
 ShaderBase.strings.colorSpaceGLSL = colorSpaceGLSL;
@@ -39,7 +50,18 @@ ShaderBase.strings.fragColorUniforms = [
   'uniform int uDarken;',
   'uniform float uCurvature;',
   'uniform float uFov;',
-  'uniform int uSection;',
+  'uniform vec3 uInspectO;',
+  'uniform vec3 uInspectN;',
+  'uniform int uInspectSection;',
+  'uniform int uInspectLine;',
+  'uniform vec3 uXInspectO;',
+  'uniform vec3 uXInspectN;',
+  'uniform int uXInspectSection;',
+  'uniform int uXInspectLine;',
+  'uniform vec3 uZInspectO;',
+  'uniform vec3 uZInspectN;',
+  'uniform int uZInspectSection;',
+  'uniform int uZInspectLine;',
   'varying float vMasking;',
   'uniform int uFlat;'
 ].join('\n');
@@ -55,11 +77,16 @@ ShaderBase.strings.fragColorFunction = [
   '  #endif',
   '}',
   'vec4 encodeFragColor(const in vec3 frag, const in float alpha) {',
-  '  if(uSection == 1 && dot(uPlaneN, vVertex - uPlaneO) < 0.0) discard;',
+  '  if(uInspectSection == 1 && dot(uInspectN, vVertex - uInspectO) < 0.0) discard;',
+  '  if(uXInspectSection == 1 && dot(uXInspectN, vVertex - uXInspectO) < 0.0) discard;',
+  '  if(uZInspectSection == 1 && dot(uZInspectN, vVertex - uZInspectO) < 0.0) discard;',
   '  vec3 col = computeCurvature(vVertex, vNormal, frag, uCurvature, uFov);',
   '  if(uDarken == 1) col *= 0.3;',
   '  col *= (0.3 + 0.7 * vMasking);',
-  '  if(uSym == 1 && abs(dot(uPlaneN, vVertex - uPlaneO)) < 0.15)',
+  '  if((uSym == 1 && abs(dot(uPlaneN, vVertex - uPlaneO)) < 0.15) ||',
+  '      (uXInspectLine == 1 && abs(dot(uXInspectN, vVertex - uXInspectO)) < 0.15) ||',
+  '      (uInspectLine == 1 && abs(dot(uInspectN, vVertex - uInspectO)) < 0.15) ||',
+  '      (uZInspectLine == 1 && abs(dot(uZInspectN, vVertex - uZInspectO)) < 0.15))',
   '      col = min(col * 1.5, 1.0);',
   '  return alpha != 1.0 ? vec4(col * alpha, alpha) : encodeRGBM(col);',
   '}'
@@ -147,6 +174,66 @@ ShaderBase.initUniforms = function (gl) {
   }
 };
 
+ShaderBase.updateInspectionUniforms = (function () {
+  var origin = [0.0, 0.0, 0.0];
+  var normal = [0.0, 1.0, 0.0];
+  var xOrigin = [0.0, 0.0, 0.0];
+  var xNormal = [1.0, 0.0, 0.0];
+  var zOrigin = [0.0, 0.0, 0.0];
+  var zNormal = [0.0, 0.0, 1.0];
+  return function (mesh, main) {
+    var gl = mesh.getGL();
+    var mainMesh = main.getMesh();
+    var isMainMesh = mainMesh && mesh.getID() === mainMesh.getID();
+    var useSection = ShaderBase.showHorizontalSection && isMainMesh;
+    var useLine = ShaderBase.showHorizontalSectionLine && isMainMesh;
+    var useXSection = ShaderBase.showXSection && isMainMesh;
+    var useXLine = ShaderBase.showXSectionLine && isMainMesh;
+    var useZSection = ShaderBase.showZSection && isMainMesh;
+    var useZLine = ShaderBase.showZSectionLine && isMainMesh;
+    gl.uniform1i(this.uniforms.uInspectSection, useSection ? 1 : 0);
+    gl.uniform1i(this.uniforms.uInspectLine, useLine ? 1 : 0);
+    gl.uniform1i(this.uniforms.uXInspectSection, useXSection ? 1 : 0);
+    gl.uniform1i(this.uniforms.uXInspectLine, useXLine ? 1 : 0);
+    gl.uniform1i(this.uniforms.uZInspectSection, useZSection ? 1 : 0);
+    gl.uniform1i(this.uniforms.uZInspectLine, useZLine ? 1 : 0);
+    if (!useSection && !useLine && !useXSection && !useXLine && !useZSection && !useZLine)
+      return;
+
+    var bound = mesh.getLocalBound();
+    if (useSection || useLine) {
+      var y = bound[1] + (bound[4] - bound[1]) * ShaderBase.horizontalSectionHeight;
+      vec3.set(origin, (bound[0] + bound[3]) * 0.5, y, (bound[2] + bound[5]) * 0.5);
+      vec3.transformMat4(origin, origin, mesh.getMV());
+      gl.uniform3fv(this.uniforms.uInspectO, origin);
+
+      vec3.set(normal, 0.0, ShaderBase.flipHorizontalSection ? -1.0 : 1.0, 0.0);
+      vec3.normalize(normal, vec3.transformMat3(normal, normal, mesh.getN()));
+      gl.uniform3fv(this.uniforms.uInspectN, normal);
+    }
+    if (useXSection || useXLine) {
+      var x = bound[0] + (bound[3] - bound[0]) * ShaderBase.xSectionPosition;
+      vec3.set(xOrigin, x, (bound[1] + bound[4]) * 0.5, (bound[2] + bound[5]) * 0.5);
+      vec3.transformMat4(xOrigin, xOrigin, mesh.getMV());
+      gl.uniform3fv(this.uniforms.uXInspectO, xOrigin);
+
+      vec3.set(xNormal, ShaderBase.flipXSection ? -1.0 : 1.0, 0.0, 0.0);
+      vec3.normalize(xNormal, vec3.transformMat3(xNormal, xNormal, mesh.getN()));
+      gl.uniform3fv(this.uniforms.uXInspectN, xNormal);
+    }
+    if (useZSection || useZLine) {
+      var z = bound[2] + (bound[5] - bound[2]) * ShaderBase.zSectionPosition;
+      vec3.set(zOrigin, (bound[0] + bound[3]) * 0.5, (bound[1] + bound[4]) * 0.5, z);
+      vec3.transformMat4(zOrigin, zOrigin, mesh.getMV());
+      gl.uniform3fv(this.uniforms.uZInspectO, zOrigin);
+
+      vec3.set(zNormal, 0.0, 0.0, ShaderBase.flipZSection ? -1.0 : 1.0);
+      vec3.normalize(zNormal, vec3.transformMat3(zNormal, zNormal, mesh.getN()));
+      gl.uniform3fv(this.uniforms.uZInspectN, zNormal);
+    }
+  };
+})();
+
 ShaderBase.updateUniforms = (function () {
   var tmp = [0.0, 0.0, 0.0];
   return function (mesh, main) {
@@ -154,8 +241,6 @@ ShaderBase.updateUniforms = (function () {
 
     var darken = ShaderBase.darkenUnselected && main.getIndexSelectMesh(mesh) < 0;
     var useSym = ShaderBase.showSymmetryLine && (mesh.getID() === main.getMesh().getID()) && main.getSculptManager().getSymmetry();
-    var useSection = ShaderBase.showCrossSection && main.getMesh() && mesh.getID() === main.getMesh().getID();
-
     var uniforms = this.uniforms;
 
     gl.uniformMatrix4fv(uniforms.uEM, false, mesh.getEditMatrix());
@@ -169,8 +254,8 @@ ShaderBase.updateUniforms = (function () {
     gl.uniform3fv(uniforms.uPlaneO, vec3.transformMat4(tmp, mesh.getSymmetryOrigin(), mesh.getMV()));
     gl.uniform3fv(uniforms.uPlaneN, vec3.normalize(tmp, vec3.transformMat3(tmp, mesh.getSymmetryNormal(), mesh.getN())));
     gl.uniform1i(uniforms.uSym, useSym ? 1 : 0);
-    gl.uniform1i(uniforms.uSection, useSection ? 1 : 0);
     gl.uniform1f(uniforms.uAlpha, mesh.getOpacity());
+    this.updateInspectionUniforms(mesh, main);
 
     gl.uniform1f(uniforms.uCurvature, mesh.getCurvature());
     var cam = main.getCamera();

@@ -1,4 +1,3 @@
-import { vec3 } from 'gl-matrix';
 import ShaderBase from 'render/shaders/ShaderBase';
 
 var ShaderWireframe = ShaderBase.getCopy();
@@ -11,7 +10,7 @@ ShaderWireframe.activeAttributes = {
   material: true
 };
 
-ShaderWireframe.uniformNames = ['uMVP', 'uEM', 'uMV', 'uPlaneO', 'uPlaneN', 'uSection'];
+ShaderWireframe.uniformNames = ['uMVP', 'uEM', 'uMV', 'uInspectO', 'uInspectN', 'uInspectSection', 'uInspectLine', 'uXInspectO', 'uXInspectN', 'uXInspectSection', 'uXInspectLine', 'uZInspectO', 'uZInspectN', 'uZInspectSection', 'uZInspectLine'];
 
 ShaderWireframe.vertex = [
   'attribute vec3 aVertex;',
@@ -31,18 +30,32 @@ ShaderWireframe.vertex = [
 ].join('\n');
 
 ShaderWireframe.fragment = [
-  'uniform vec3 uPlaneO;',
-  'uniform vec3 uPlaneN;',
-  'uniform int uSection;',
+  'uniform vec3 uInspectO;',
+  'uniform vec3 uInspectN;',
+  'uniform int uInspectSection;',
+  'uniform int uInspectLine;',
+  'uniform vec3 uXInspectO;',
+  'uniform vec3 uXInspectN;',
+  'uniform int uXInspectSection;',
+  'uniform int uXInspectLine;',
+  'uniform vec3 uZInspectO;',
+  'uniform vec3 uZInspectN;',
+  'uniform int uZInspectSection;',
+  'uniform int uZInspectLine;',
   'varying vec3 vVertex;',
   'void main() {',
-  '  if(uSection == 1 && dot(uPlaneN, vVertex - uPlaneO) < 0.0) discard;',
-  '  gl_FragColor = vec4(0.0, 0.0, 0.0, 0.4);',
+  '  if(uInspectSection == 1 && dot(uInspectN, vVertex - uInspectO) < 0.0) discard;',
+  '  if(uXInspectSection == 1 && dot(uXInspectN, vVertex - uXInspectO) < 0.0) discard;',
+  '  if(uZInspectSection == 1 && dot(uZInspectN, vVertex - uZInspectO) < 0.0) discard;',
+  '  bool onInspectLine = (uXInspectLine == 1 && abs(dot(uXInspectN, vVertex - uXInspectO)) < 0.15) ||',
+  '      (uInspectLine == 1 && abs(dot(uInspectN, vVertex - uInspectO)) < 0.15) ||',
+  '      (uZInspectLine == 1 && abs(dot(uZInspectN, vVertex - uZInspectO)) < 0.15);',
+  '  vec3 col = onInspectLine ? vec3(0.9) : vec3(0.0);',
+  '  gl_FragColor = vec4(col, 0.4);',
   '}'
 ].join('\n');
 
 ShaderWireframe.getOrCreate = ShaderBase.getOrCreate;
-var tmp = [0.0, 0.0, 0.0];
 ShaderWireframe.draw = function (mesh, main) {
   var gl = mesh.getGL();
   gl.useProgram(this.program);
@@ -57,10 +70,7 @@ ShaderWireframe.updateUniforms = function (mesh, main) {
   gl.uniformMatrix4fv(this.uniforms.uMVP, false, mesh.getMVP());
   gl.uniformMatrix4fv(this.uniforms.uEM, false, mesh.getEditMatrix());
   gl.uniformMatrix4fv(this.uniforms.uMV, false, mesh.getMV());
-  gl.uniform3fv(this.uniforms.uPlaneO, vec3.transformMat4(tmp, mesh.getSymmetryOrigin(), mesh.getMV()));
-  gl.uniform3fv(this.uniforms.uPlaneN, vec3.normalize(tmp, vec3.transformMat3(tmp, mesh.getSymmetryNormal(), mesh.getN())));
-  var useSection = ShaderBase.showCrossSection && main.getMesh() && mesh.getID() === main.getMesh().getID();
-  gl.uniform1i(this.uniforms.uSection, useSection ? 1 : 0);
+  this.updateInspectionUniforms(mesh, main);
 };
 
 export default ShaderWireframe;

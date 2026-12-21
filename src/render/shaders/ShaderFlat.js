@@ -30,8 +30,14 @@ ShaderFlat.fragment = [
   'varying vec3 vVertex;',
   ShaderBase.strings.fragColorUniforms,
   'void main() {',
-  '  if(uSection == 1 && dot(uPlaneN, vVertex - uPlaneO) < 0.0) discard;',
-  '  gl_FragColor = vec4(uColor, 1.0);',
+  '  if(uInspectSection == 1 && dot(uInspectN, vVertex - uInspectO) < 0.0) discard;',
+  '  if(uXInspectSection == 1 && dot(uXInspectN, vVertex - uXInspectO) < 0.0) discard;',
+  '  if(uZInspectSection == 1 && dot(uZInspectN, vVertex - uZInspectO) < 0.0) discard;',
+  '  vec3 col = uColor;',
+  '  if((uXInspectLine == 1 && abs(dot(uXInspectN, vVertex - uXInspectO)) < 0.15) ||',
+  '      (uInspectLine == 1 && abs(dot(uInspectN, vVertex - uInspectO)) < 0.15) ||',
+  '      (uZInspectLine == 1 && abs(dot(uZInspectN, vVertex - uZInspectO)) < 0.15)) col = min(col * 1.5, 1.0);',
+  '  gl_FragColor = vec4(col, 1.0);',
   '}'
 ].join('\n');
 

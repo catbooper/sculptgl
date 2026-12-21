@@ -174,7 +174,7 @@ class SculptBase {
       pickingSym.intersectionMouseMesh(mesh, mouseX, mouseY);
       pick2 = pickingSym.getMesh();
       if (pick2) {
-        pickingSym.setLocalRadius2(picking.getLocalRadius2());
+        if (pick1) pickingSym.setLocalRadius2(picking.getLocalRadius2());
         pickingSym.pickVerticesInSphere(pickingSym.getLocalRadius2());
         pickingSym.computePickedNormal();
       }

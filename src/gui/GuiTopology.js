@@ -5,6 +5,7 @@ import MeshStatic from 'mesh/meshStatic/MeshStatic';
 import Multimesh from 'mesh/multiresolution/Multimesh';
 import MeshDynamic from 'mesh/dynamic/MeshDynamic';
 import StateMultiresolution from 'states/StateMultiresolution';
+import Symmetrize from 'editing/Symmetrize';
 import getOptionsURL from 'misc/getOptionsURL';
 import Enums from 'misc/Enums';
 
@@ -16,6 +17,7 @@ class GuiMultiresolution {
     this._menu = null; // ui menu
     this._ctrlResolution = null; // multiresolution controller
     this._ctrlDynamic = null; // dynamic topology controller
+    this._ctrlSymmetrizeNegativeX = null;
     this.init(guiParent);
   }
 
@@ -47,6 +49,10 @@ class GuiMultiresolution {
     this._ctrlRes2 = menu.addSlider(TR('remeshResolution'), Remesh.RESOLUTION, cbResolution, 8, 400, 1);
     menu.addCheckbox(TR('remeshSmoothingMC'), Remesh, 'SMOOTHING');
     menu.addButton(TR('remeshRemeshMC'), this, 'remeshMC');
+
+    // symmetry
+    this._ctrlSymmetrizeNegativeX = menu.addCheckbox(TR('topologySymmetrizeNegativeX'), false);
+    menu.addButton(TR('topologySymmetrize'), this, 'symmetrize');
 
     // dynamic
     menu.addTitle(TR('dynamicTitle'));
@@ -121,6 +127,27 @@ class GuiMultiresolution {
 
   remeshMC() {
     this.remesh(true);
+  }
+
+  symmetrize() {
+    var main = this._main;
+    var mesh = main.getMesh();
+    if (!mesh)
+      return;
+    if (this.isMultimesh(mesh)) {
+      window.alert(TR('topologySymmetrizeMultires'));
+      return;
+    }
+
+    var newMesh = Symmetrize.create(mesh, this._ctrlSymmetrizeNegativeX.getValue());
+    if (!newMesh) {
+      window.alert(TR('topologySymmetrizeEmpty'));
+      return;
+    }
+
+    main.getStateManager().pushStateAddRemove(newMesh, mesh);
+    main.replaceMesh(mesh, newMesh);
+    main.render();
   }
 
   /** Check if the mesh is a multiresolution one */
