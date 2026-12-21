@@ -23,7 +23,7 @@ class Masking extends SculptBase {
 
   pushState() {
     // too lazy to add a pushStateMaterial
-    this._main.getStateManager().pushStateColorAndMaterial(this.getMesh());
+    this._main.getStateManager().pushStateColorAndMaterial(this.getMesh(), 'stateMask');
   }
 
   updateMeshBuffers() {
@@ -136,7 +136,7 @@ class Masking extends SculptBase {
     var mesh = meshState;
     if (!mesh) mesh = this.getMesh();
     if (!isState)
-      this._main.getStateManager().pushStateCustom(this.invert.bind(this, true, mesh));
+      this._main.getStateManager().pushStateCustom(this.invert.bind(this, true, mesh), undefined, undefined, 'stateMask');
 
     var mAr = mesh.getMaterials();
     for (var i = 0, nb = mesh.getNbVertices(); i < nb; ++i)

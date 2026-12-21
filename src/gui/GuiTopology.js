@@ -90,7 +90,7 @@ class GuiMultiresolution {
     var newMesh = !mesh.isDynamic ? new MeshDynamic(mesh) : this.convertToStaticMesh(mesh);
     this.updateDynamicVisibility(!mesh.isDynamic);
 
-    main.getStateManager().pushStateAddRemove(newMesh, mesh);
+    main.getStateManager().pushStateAddRemove(newMesh, mesh, false, 'stateTopology');
     main.replaceMesh(mesh, newMesh);
   }
 
@@ -120,7 +120,7 @@ class GuiMultiresolution {
 
     var newMesh = Remesh.remesh(selMeshes, mesh, manifold);
     if (wasDynamic) newMesh = new MeshDynamic(newMesh);
-    main.getStateManager().pushStateAddRemove(newMesh, main.getSelectedMeshes().slice());
+    main.getStateManager().pushStateAddRemove(newMesh, main.getSelectedMeshes().slice(), false, 'stateRemesh');
     main.getMeshes().push(newMesh);
     main.setMesh(newMesh);
   }
@@ -145,7 +145,7 @@ class GuiMultiresolution {
       return;
     }
 
-    main.getStateManager().pushStateAddRemove(newMesh, mesh);
+    main.getStateManager().pushStateAddRemove(newMesh, mesh, false, 'stateSymmetrize');
     main.replaceMesh(mesh, newMesh);
     main.render();
   }

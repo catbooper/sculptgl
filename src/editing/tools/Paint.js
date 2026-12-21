@@ -30,7 +30,7 @@ class Paint extends SculptBase {
 
   pushState(force) {
     if (!this._pickColor || force)
-      this._main.getStateManager().pushStateColorAndMaterial(this.getMesh());
+      this._main.getStateManager().pushStateColorAndMaterial(this.getMesh(), 'statePaint');
   }
 
   startSculpt() {

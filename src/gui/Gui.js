@@ -43,6 +43,7 @@ class Gui {
 
     this._guiMain = null;
     this._sidebar = null;
+    this._historySidebar = null;
     this._topbar = null;
 
     this._ctrlTablet = null;
@@ -97,10 +98,12 @@ class Gui {
     this._menuMouseUp = this.onTopbarMouseUp.bind(this);
     this._topbar.domTopbar.addEventListener('mousedown', this._menuMouseDown);
     window.addEventListener('mouseup', this._menuMouseUp);
+    this._historySidebar = this._guiMain.addLeftSidebar();
+    this._historySidebar.setVisibility(false);
     ctrls[idc++] = this._ctrlFiles = new GuiFiles(this._topbar, this);
     // this.initPrint(this._topbar);
     ctrls[idc++] = this._ctrlScene = new GuiScene(this._topbar, this);
-    ctrls[idc++] = this._ctrlStates = new GuiStates(this._topbar, this);
+    ctrls[idc++] = this._ctrlStates = new GuiStates(this._topbar, this, this._historySidebar);
     ctrls[idc++] = this._ctrlBackground = new GuiBackground(this._topbar, this);
     ctrls[idc++] = this._ctrlCamera = new GuiCamera(this._topbar, this);
     // TODO find a way to get pressure event
@@ -110,6 +113,7 @@ class Gui {
 
     // Initialize the sidebar
     this._sidebar = this._guiMain.addRightSidebar();
+    addSliderReset(this._historySidebar, this);
     addSliderReset(this._sidebar, this);
     ctrls[idc++] = this._ctrlRendering = new GuiRendering(this._sidebar, this);
     ctrls[idc++] = this._ctrlInspect = new GuiInspect(this._sidebar, this);

@@ -145,7 +145,7 @@ class GuiScene {
 
     var newMesh = Remesh.mergeMeshes(selMeshes, main.getMesh() || selMeshes[0]);
     main.removeMeshes(selMeshes);
-    main.getStateManager().pushStateAddRemove(newMesh, selMeshes.slice());
+    main.getStateManager().pushStateAddRemove(newMesh, selMeshes.slice(), false, 'stateMerge');
     main.getMeshes().push(newMesh);
     main.setMesh(newMesh);
   }
@@ -171,7 +171,7 @@ class GuiScene {
     this.setMeshesVisible(hideMeshes, bool);
     var cbUndo = this.setMeshesVisible.bind(this, hideMeshes, !bool);
     var cbRedo = this.setMeshesVisible.bind(this, hideMeshes, bool);
-    this._main.getStateManager().pushStateCustom(cbUndo, cbRedo);
+    this._main.getStateManager().pushStateCustom(cbUndo, cbRedo, undefined, 'stateVisibility');
   }
 
   isolate() {

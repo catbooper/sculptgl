@@ -62,7 +62,7 @@ class SculptBase {
   }
 
   pushState() {
-    this._main.getStateManager().pushStateGeometry(this.getMesh());
+    this._main.getStateManager().pushStateGeometry(this.getMesh(), 'stateSculpt');
   }
 
   startSculpt() {

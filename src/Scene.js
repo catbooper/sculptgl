@@ -547,7 +547,7 @@ class Scene {
 
   addNewMesh(mesh) {
     this._meshes.push(mesh);
-    this._stateManager.pushStateAdd(mesh);
+    this._stateManager.pushStateAdd(mesh, 'stateAddMesh');
     this.setMesh(mesh);
     return mesh;
   }
@@ -581,7 +581,7 @@ class Scene {
       this.normalizeAndCenterMeshes(newMeshes);
     }
 
-    this._stateManager.pushStateAdd(newMeshes);
+    this._stateManager.pushStateAdd(newMeshes, 'stateImport');
     this.setMesh(meshes[meshes.length - 1]);
     this.resetCameraMeshes(newMeshes);
     return newMeshes;
@@ -600,7 +600,7 @@ class Scene {
       return;
 
     this.removeMeshes(this._selectMeshes);
-    this._stateManager.pushStateRemove(this._selectMeshes.slice());
+    this._stateManager.pushStateRemove(this._selectMeshes.slice(), 'stateDelete');
     this._selectMeshes.length = 0;
     this.setMesh(null);
   }
