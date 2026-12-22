@@ -171,7 +171,13 @@ var TR = {
   stateMaxStack: 'Max Stack',
   stateTimeline: 'History timeline',
   statePanelToggle: 'Show or hide the history panel',
-  stateFuse: 'Fuse oldest history steps',
+  stateFuse: 'Bundle oldest 10 actions',
+  stateMergeBundles: 'Merge adjacent selected bundles',
+  stateMergeBundlesHint: 'Select two or more adjacent bundles on the same side of the current timeline position.',
+  stateSelectBundle: function (count) {
+    return 'Select history bundle (' + count + ' actions) to merge';
+  },
+  stateBundles: 'History bundles',
   stateBundle: function (count) {
     return 'History bundle (' + count + ' actions)';
   },

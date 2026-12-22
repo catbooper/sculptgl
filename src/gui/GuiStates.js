@@ -9,6 +9,7 @@ class GuiTablet {
     this._main = ctrlGui._main; // main application
     this._menu = null; // ui menu
     this._historySidebar = historySidebar;
+    this._selectedBundles = [];
     this.init(guiParent);
   }
 
@@ -35,6 +36,20 @@ class GuiTablet {
     var states = this._main.getStateManager();
     menu.addSlider('', StateManager.STACK_LENGTH, states.setNewMaxStack.bind(states), 3, 50, 1);
     this._ctrlFuseHistory = menu.addButton(TR('stateFuse'), this, 'onFuseHistory');
+    this._ctrlMergeBundles = menu.addButton(TR('stateMergeBundles'), this, 'onMergeBundles');
+    this._ctrlMergeBundles.setEnable(false);
+    this._ctrlMergeBundles.domButton.title = TR('stateMergeBundlesHint');
+    var bundlesLine = this._domBundlesLine = document.createElement('li');
+    bundlesLine.className = 'history-bundles-line';
+    var bundlesTitle = document.createElement('div');
+    bundlesTitle.className = 'history-bundles-title';
+    bundlesTitle.textContent = TR('stateBundles');
+    bundlesLine.appendChild(bundlesTitle);
+    this._domBundles = document.createElement('div');
+    this._domBundles.className = 'history-bundles';
+    bundlesLine.appendChild(this._domBundles);
+    menu.domUl.appendChild(bundlesLine);
+
     menu.addTitle(TR('stateTimeline'));
     var timelineLine = document.createElement('li');
     timelineLine.className = 'history-timeline-line';
@@ -63,32 +78,53 @@ class GuiTablet {
     var timeline = this._domTimeline;
     while (timeline.firstChild)
       timeline.removeChild(timeline.firstChild);
+    var bundles = this._domBundles;
+    while (bundles.firstChild)
+      bundles.removeChild(bundles.firstChild);
 
+    this._selectedBundles.length = 0;
     var states = this._main.getStateManager();
     var history = states.getHistory();
     var currentIndex = states.getCurrentStateIndex();
     this._ctrlFuseHistory.setEnable(states.canFuseHistory());
+    this._ctrlMergeBundles.setEnable(false);
     var currentButton = null;
+    var currentList = null;
     for (var i = 0; i < history.length; ++i) {
       var entry = history[i];
       var button = document.createElement('button');
       button.className = 'history-entry';
       button.textContent = TR(entry.label, entry.count);
       button.addEventListener('click', this.onHistorySelect.bind(this, entry.index));
+      var container = button;
+      if (entry.type === 'bundle') {
+        button.classList.add('history-entry-bundle');
+        container = document.createElement('div');
+        container.className = 'history-bundle-entry';
+        var select = document.createElement('input');
+        select.type = 'checkbox';
+        select.className = 'history-bundle-select';
+        select.setAttribute('aria-label', TR('stateSelectBundle', entry.count));
+        select.addEventListener('change', this.onBundleSelectionChange.bind(this, entry.bundleIndex));
+        container.appendChild(select);
+        container.appendChild(button);
+      }
       if (entry.index === currentIndex) {
         button.classList.add('history-entry-current');
         button.setAttribute('aria-current', 'step');
         currentButton = button;
+        currentList = entry.type === 'bundle' ? bundles : timeline;
       }
-      timeline.appendChild(button);
+      (entry.type === 'bundle' ? bundles : timeline).appendChild(container);
     }
+    this._domBundlesLine.hidden = bundles.childNodes.length === 0;
     if (currentButton) {
-      var currentTop = currentButton.offsetTop - timeline.offsetTop;
+      var currentTop = currentButton.offsetTop - currentList.offsetTop;
       var currentBottom = currentTop + currentButton.offsetHeight;
-      if (currentTop < timeline.scrollTop)
-        timeline.scrollTop = currentTop;
-      else if (currentBottom > timeline.scrollTop + timeline.clientHeight)
-        timeline.scrollTop = currentBottom - timeline.clientHeight;
+      if (currentTop < currentList.scrollTop)
+        currentList.scrollTop = currentTop;
+      else if (currentBottom > currentList.scrollTop + currentList.clientHeight)
+        currentList.scrollTop = currentBottom - currentList.clientHeight;
     }
   }
 
@@ -104,6 +140,22 @@ class GuiTablet {
     this._main._action = Enums.Action.NOTHING;
     this._main.getSculptManager().end();
     this._main.getStateManager().fuseHistory();
+  }
+
+  onBundleSelectionChange(index, event) {
+    if (event.target.checked)
+      this._selectedBundles.push(index);
+    else
+      this._selectedBundles = this._selectedBundles.filter(function (selected) {
+        return selected !== index;
+      });
+    this._ctrlMergeBundles.setEnable(this._main.getStateManager().canMergeHistoryBundles(this._selectedBundles));
+  }
+
+  onMergeBundles() {
+    this._main._action = Enums.Action.NOTHING;
+    this._main.getSculptManager().end();
+    this._main.getStateManager().mergeHistoryBundles(this._selectedBundles);
   }
 
   onUndo() {

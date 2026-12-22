@@ -123,6 +123,11 @@ body {
   max-height: 700px;
 }
 
+#history-sidebar > ul[opened=true] {
+  max-height: none;
+  overflow: visible;
+}
+
 .gui-sidebar > ul[opened=false] {
   height: 35px;
   max-height: 35px;
@@ -280,8 +285,25 @@ body {
   height: auto !important;
 }
 
+.history-bundles-line {
+  height: auto !important;
+}
+
+.history-bundles-title {
+  margin: 4px 5px;
+  color: #999;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.history-bundles {
+  max-height: 30vh;
+  overflow-y: auto;
+  margin: 4px 5px;
+}
+
 .history-timeline {
-  max-height: 220px;
+  max-height: 60vh;
   overflow-y: auto;
   margin: 4px 5px;
 }
@@ -296,6 +318,25 @@ body {
   padding: 3px 6px;
   text-align: left;
   background: #333;
+}
+
+.history-bundle-entry {
+  display: flex;
+  align-items: center;
+  border-left: 2px solid #b68b45;
+  margin: 2px 0;
+  padding-left: 4px;
+}
+
+.history-bundle-select {
+  flex: 0 0 auto;
+  margin: 0 6px 0 2px;
+}
+
+.history-entry-bundle {
+  flex: 1;
+  border: 1px solid #806638;
+  background: #39352d;
 }
 
 .history-entry-current {
