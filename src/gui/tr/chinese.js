@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: '最大推疊',
   stateTimeline: '歷史記錄',
   statePanelToggle: '顯示或隱藏歷史面板',
+  stateFuse: '合併最舊的歷史步驟',
+  stateBundle: function (count) {
+    return '歷史組合（' + count + ' 個操作）';
+  },
+  stateFusedBundle: function (count) {
+    return '合併的歷史組合（' + count + ' 個操作）';
+  },
   stateInitial: '初始狀態',
   stateAction: '動作',
   stateSculpt: '雕刻筆劃',

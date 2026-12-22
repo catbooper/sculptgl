@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Ågra antal steg',
   stateTimeline: 'Historik',
   statePanelToggle: 'Visa eller dölj historikpanelen',
+  stateFuse: 'Slå ihop äldre historiksteg',
+  stateBundle: function (count) {
+    return 'Historikpaket (' + count + ' åtgärder)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Sammanslaget historikpaket (' + count + ' åtgärder)';
+  },
   stateInitial: 'Ursprungligt tillstånd',
   stateAction: 'Åtgärd',
   stateSculpt: 'Skulpteringsdrag',

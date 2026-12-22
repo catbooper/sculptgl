@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Pila massima',
   stateTimeline: 'Cronologia',
   statePanelToggle: 'Mostra o nascondi il pannello della cronologia',
+  stateFuse: 'Unisci i passaggi più vecchi',
+  stateBundle: function (count) {
+    return 'Gruppo cronologia (' + count + ' azioni)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Gruppo cronologia unito (' + count + ' azioni)';
+  },
   stateInitial: 'Stato iniziale',
   stateAction: 'Azione',
   stateSculpt: 'Tratto di scultura',

@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: '최대 실행취소 횟수',
   stateTimeline: '히스토리 타임라인',
   statePanelToggle: '히스토리 패널 표시 또는 숨기기',
+  stateFuse: '오래된 히스토리 단계 묶기',
+  stateBundle: function (count) {
+    return '히스토리 묶음 (' + count + '개 작업)';
+  },
+  stateFusedBundle: function (count) {
+    return '병합된 히스토리 묶음 (' + count + '개 작업)';
+  },
   stateInitial: '초기 상태',
   stateAction: '작업',
   stateSculpt: '조각 스트로크',

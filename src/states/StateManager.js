@@ -5,6 +5,7 @@ import StGeometry from 'states/StateGeometry';
 import StDynamic from 'states/StateDynamic';
 import StMultiresolution from 'states/StateMultiresolution';
 import StCustom from 'states/StateCustom';
+import StBundle from 'states/StateBundle';
 
 class StateManager {
 
@@ -67,12 +68,8 @@ class StateManager {
     StateManager.STACK_LENGTH = maxStack;
     var undos = this._undos;
     var redos = this._redos;
-    while (this._curUndoIndex >= maxStack) {
-      undos.shift();
-      --this._curUndoIndex;
-    }
-    if (undos.length && undos[0].squash === true)
-      undos[0].squash = false;
+    while (this._curUndoIndex >= maxStack)
+      this._fuseHistory(Math.min(StateManager.BUNDLE_SIZE, this._curUndoIndex));
     while (undos.length > maxStack) {
       undos.pop();
       redos.shift();
@@ -90,16 +87,40 @@ class StateManager {
     if (this._curUndoIndex === -1) {
       undos.length = 0;
     } else if (undos.length >= StateManager.STACK_LENGTH) {
-      undos.shift();
-      --this._curUndoIndex;
-      if (undos.length && undos[0].squash === true)
-        undos[0].squash = false;
+      this._fuseHistory(Math.min(StateManager.BUNDLE_SIZE, this._curUndoIndex));
     }
 
     ++this._curUndoIndex;
     state._historyLabel = label || state._historyLabel || this.getDefaultLabel(state);
     undos.push(state);
+    while (undos.length > StateManager.STACK_LENGTH)
+      this._fuseHistory(Math.min(StateManager.BUNDLE_SIZE, this._curUndoIndex));
     this.notifyHistoryChange();
+  }
+
+  canFuseHistory() {
+    return this._curUndoIndex > 0;
+  }
+
+  fuseHistory() {
+    if (!this.canFuseHistory())
+      return false;
+    this._fuseHistory(Math.min(StateManager.BUNDLE_SIZE, this._curUndoIndex + 1));
+    this.notifyHistoryChange();
+    return true;
+  }
+
+  _fuseHistory(count) {
+    if (count < 2 || count > this._curUndoIndex + 1)
+      return false;
+
+    var undos = this._undos;
+    var states = undos.splice(0, count);
+    var bundle = new StBundle(states);
+    bundle.squash = false;
+    undos.unshift(bundle);
+    this._curUndoIndex -= count - 1;
+    return true;
   }
 
   getDefaultLabel(state) {
@@ -136,7 +157,8 @@ class StateManager {
       } else {
         history.push({
           index: i,
-          label: state._historyLabel || 'stateAction'
+          label: state instanceof StBundle ? state._isFused ? 'stateFusedBundle' : 'stateBundle' : state._historyLabel || 'stateAction',
+          count: state instanceof StBundle ? state._actionCount : 1
         });
       }
     }
@@ -237,5 +259,6 @@ class StateManager {
 }
 
 StateManager.STACK_LENGTH = 15;
+StateManager.BUNDLE_SIZE = 10;
 
 export default StateManager;

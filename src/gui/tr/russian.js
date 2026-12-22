@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Количество шагов',
   stateTimeline: 'История действий',
   statePanelToggle: 'Показать или скрыть панель истории',
+  stateFuse: 'Объединить старые шаги истории',
+  stateBundle: function (count) {
+    return 'Пакет истории (' + count + ' действий)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Объединённый пакет истории (' + count + ' действий)';
+  },
   stateInitial: 'Исходное состояние',
   stateAction: 'Действие',
   stateSculpt: 'Штрих скульптуры',

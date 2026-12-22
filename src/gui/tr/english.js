@@ -171,6 +171,13 @@ var TR = {
   stateMaxStack: 'Max Stack',
   stateTimeline: 'History timeline',
   statePanelToggle: 'Show or hide the history panel',
+  stateFuse: 'Fuse oldest history steps',
+  stateBundle: function (count) {
+    return 'History bundle (' + count + ' actions)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Fused history bundle (' + count + ' actions)';
+  },
   stateInitial: 'Initial state',
   stateAction: 'Action',
   stateSculpt: 'Sculpt stroke',

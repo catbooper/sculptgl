@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Nombre maximale d\'action',
   stateTimeline: 'Historique',
   statePanelToggle: 'Afficher ou masquer le panneau historique',
+  stateFuse: 'Fusionner les anciennes étapes',
+  stateBundle: function (count) {
+    return 'Groupe historique (' + count + ' actions)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Groupe historique fusionné (' + count + ' actions)';
+  },
   stateInitial: 'État initial',
   stateAction: 'Action',
   stateSculpt: 'Trait de sculpture',

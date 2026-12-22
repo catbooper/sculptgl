@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Max. Schritte',
   stateTimeline: 'Verlauf',
   statePanelToggle: 'Verlaufsbereich ein- oder ausblenden',
+  stateFuse: 'Älteste Verlaufsschritte bündeln',
+  stateBundle: function (count) {
+    return 'Verlaufspaket (' + count + ' Aktionen)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Zusammengeführtes Verlaufspaket (' + count + ' Aktionen)';
+  },
   stateInitial: 'Anfangszustand',
   stateAction: 'Aktion',
   stateSculpt: 'Pinselstrich',

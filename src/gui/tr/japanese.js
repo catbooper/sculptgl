@@ -147,6 +147,13 @@ var TR = {
   stateMaxStack: null,
   stateTimeline: '履歴',
   statePanelToggle: '履歴パネルの表示・非表示',
+  stateFuse: '古い履歴をまとめる',
+  stateBundle: function (count) {
+    return '履歴バンドル（' + count + ' 件）';
+  },
+  stateFusedBundle: function (count) {
+    return '統合履歴バンドル（' + count + ' 件）';
+  },
   stateInitial: '初期状態',
   stateAction: '操作',
   stateSculpt: 'スカルプトストローク',

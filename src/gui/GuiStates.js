@@ -34,6 +34,7 @@ class GuiTablet {
     menu.addTitle(TR('stateMaxStack'));
     var states = this._main.getStateManager();
     menu.addSlider('', StateManager.STACK_LENGTH, states.setNewMaxStack.bind(states), 3, 50, 1);
+    this._ctrlFuseHistory = menu.addButton(TR('stateFuse'), this, 'onFuseHistory');
     menu.addTitle(TR('stateTimeline'));
     var timelineLine = document.createElement('li');
     timelineLine.className = 'history-timeline-line';
@@ -66,12 +67,13 @@ class GuiTablet {
     var states = this._main.getStateManager();
     var history = states.getHistory();
     var currentIndex = states.getCurrentStateIndex();
+    this._ctrlFuseHistory.setEnable(states.canFuseHistory());
     var currentButton = null;
     for (var i = 0; i < history.length; ++i) {
       var entry = history[i];
       var button = document.createElement('button');
       button.className = 'history-entry';
-      button.textContent = TR(entry.label);
+      button.textContent = TR(entry.label, entry.count);
       button.addEventListener('click', this.onHistorySelect.bind(this, entry.index));
       if (entry.index === currentIndex) {
         button.classList.add('history-entry-current');
@@ -96,6 +98,12 @@ class GuiTablet {
     this._main.getStateManager().goToState(index);
     this._main.render();
     this._ctrlGui.updateMesh();
+  }
+
+  onFuseHistory() {
+    this._main._action = Enums.Action.NOTHING;
+    this._main.getSculptManager().end();
+    this._main.getStateManager().fuseHistory();
   }
 
   onUndo() {

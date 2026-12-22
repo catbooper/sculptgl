@@ -149,6 +149,13 @@ var TR = {
   stateMaxStack: 'Maksimum Yığın',
   stateTimeline: 'Geçmiş zaman çizelgesi',
   statePanelToggle: 'Geçmiş panelini göster veya gizle',
+  stateFuse: 'En eski geçmiş adımlarını birleştir',
+  stateBundle: function (count) {
+    return 'Geçmiş paketi (' + count + ' işlem)';
+  },
+  stateFusedBundle: function (count) {
+    return 'Birleştirilmiş geçmiş paketi (' + count + ' işlem)';
+  },
   stateInitial: 'Başlangıç durumu',
   stateAction: 'Eylem',
   stateSculpt: 'Yontma darbesi',
